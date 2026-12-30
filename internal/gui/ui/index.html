@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wgsplit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button id="power" class="switch big" role="switch" aria-checked="false" aria-label="Туннель"></button>
+  <div class="grow">
+    <div id="state">Загрузка…</div>
+    <div id="substate" class="dim"></div>
+  </div>
+  <select id="lang" aria-label="Язык"></select>
+</header>
+
+<div id="notices"></div>
+
+<nav role="tablist">
+  <button role="tab" data-tab="tunnel">Туннель</button>
+  <button role="tab" data-tab="rules">Что заворачивать</button>
+  <button role="tab" data-tab="check">Проверка</button>
+  <button role="tab" data-tab="logs">Журнал</button>
+  <button role="tab" data-tab="about">О программе</button>
+</nav>
+
+<main>
+  <section id="tunnel" role="tabpanel" hidden>
+    <div class="row">
+      <h2 class="grow">Конфиги</h2>
+      <button id="import" class="primary">Импортировать конфиг</button>
+    </div>
+    <div id="profiles" class="card list"></div>
+    <p id="many" class="dim"></p>
+    <div id="stats">
+      <h2>Главный туннель</h2>
+      <dl class="card facts">
+        <div><dt>Рукопожатие</dt><dd id="handshake"></dd></div>
+        <div><dt>Получено</dt><dd id="rx"></dd></div>
+        <div><dt>Отправлено</dt><dd id="tx"></dd></div>
+        <div><dt>IPv6 в туннеле</dt><dd id="v6"></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="rules" role="tabpanel" hidden>
+    <div id="modes" class="card list"></div>
+    <div id="services-box">
+      <h2>Сервисы</h2>
+      <div id="presets" class="card list"></div>
+      <div class="row find">
+        <input id="find" type="search" class="grow" placeholder="Найти сервис: chatgpt, discord или домен сайта" aria-label="Поиск сервиса" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="catalog" class="chips"></div>
+    </div>
+    <div id="custom-box">
+    <h2>Свои домены</h2>
+    <p class="dim">Идут в туннель в любом режиме.</p>
+    <form id="add" class="row">
+      <input id="domain" class="grow" placeholder="example.com или ссылка на сайт" aria-label="Домен" autocomplete="off" spellcheck="false">
+      <label><input id="subs" type="checkbox" checked> с поддоменами</label>
+      <button class="primary">Добавить</button>
+    </form>
+    <div id="custom" class="card list"></div>
+    </div>
+    <p class="dim">После изменений перезапустите браузер: он помнит старые адреса.</p>
+    <p id="base-date" class="dim"></p>
+  </section>
+
+  <section id="check" role="tabpanel" hidden>
+    <div class="card exits">
+      <div><span class="dim">IP через провайдера</span><b id="ip-direct">—</b></div>
+      <div><span class="dim">IP через туннель</span><b id="ip-tunnel">—</b></div>
+    </div>
+    <form id="probe" class="row">
+      <input id="host" class="grow" placeholder="Проверить любой сайт" aria-label="Сайт" autocomplete="off" spellcheck="false">
+      <button>Проверить</button>
+      <button id="all" type="button" class="primary">Проверить всё</button>
+    </form>
+    <div id="results" class="card list"></div>
+    <div class="row">
+      <h2 class="grow">Сейчас в туннеле</h2>
+      <label id="ontop-box"><input id="ontop" type="checkbox"> поверх окон</label>
+      <button id="detach">Открыть в отдельном окне</button>
+    </div>
+    <div id="live" class="card list"></div>
+  </section>
+
+  <section id="logs" role="tabpanel" hidden>
+    <div class="row">
+      <h2 class="grow">Журнал</h2>
+      <label><input id="problems" type="checkbox"> только проблемы</label>
+      <button id="copy">Скопировать</button>
+    </div>
+    <pre id="log" class="card" tabindex="0"></pre>
+  </section>
+
+  <section id="about" role="tabpanel" hidden>
+    <h2>wgsplit <span id="version"></span></h2>
+    <p>Раздельное туннелирование WireGuard и AmneziaWG: в туннель идут только выбранные сервисы, сайты и страны.</p>
+    <dl class="card facts">
+      <div><dt>Версия</dt><dd id="about-version"></dd></div>
+      <div id="about-commit-box"><dt>Коммит</dt><dd id="about-commit"></dd></div>
+      <div><dt>Система</dt><dd id="about-platform"></dd></div>
+      <div><dt>Сборка Go</dt><dd id="about-go"></dd></div>
+    </dl>
+    <div class="row about-links">
+      <button id="repo">Открыть на GitHub</button>
+      <button id="copy-about">Скопировать сведения</button>
+    </div>
+    <h2>Лицензии</h2>
+    <div class="card list">
+      <div><div class="name">wgsplit</div><div class="dim">MIT</div></div>
+      <div><div class="name">wireguard-go, amneziawg-go, Wails</div><div class="dim">MIT</div></div>
+      <div><div class="name">v2fly domain-list-community</div><div class="dim">Списки доменов сервисов, MIT</div></div>
+      <div><div class="name">ipverse country-ip-blocks</div><div class="dim">Адреса стран, CC0</div></div>
+      <div><div class="name">Wintun</div><div class="dim">Только Windows, лицензия WireGuard LLC</div></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

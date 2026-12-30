@@ -1,0 +1,126 @@
+# Правила wgsplit. После ручной правки: wgsplit reload
+# (параметры interface, dns и routes применяются после wgsplit restart).
+
+# true: весь трафик идёт в туннель, а mode ждёт, пока вы выключите этот ключ.
+all_traffic: false
+
+# Что идёт в туннель:
+#   selected - выбранные сервисы и свои домены;
+#   russian  - только российские ресурсы;
+#   western  - всё, кроме российских и белорусских ресурсов.
+mode: selected
+
+# Сервисы из базы для режима selected: wgsplit add-service telegram discord
+services: []
+
+# Несколько туннелей сразу. Выбранный профиль главный, он работает по mode, а
+# туннели других профилей получают то, что назначено им здесь:
+#   - "russia=ru"             страна, коды: wgsplit countries
+#   - "poland=netflix"        сервис из базы
+#   - "poland=example.com"    домен с поддоменами
+#   - "poland=203.0.113.0/24" подсеть
+# То же командой: wgsplit assign russia ru
+assign: []
+
+# Дополнительные туннели получают следующие номера: wgsplit1, wgsplit2.
+interface: wgsplit0
+
+dns:
+  # Локальный DNS-прокси. На Windows порт обязан быть 53.
+  listen: 127.0.0.1:53
+
+  # Формат: схема://имя-или-IP[/путь]#IP. Схемы: https (DoH), tls (DoT), udp, tcp.
+  # IP после # обязателен, если в адресе указано имя.
+
+  # Обычные домены: запросы идут напрямую через провайдера, но зашифрованы.
+  direct_upstreams:
+    - https://dns.google/dns-query#8.8.8.8
+    - tls://dns.quad9.net#9.9.9.9
+
+  # Целевые домены: запросы идут через туннель. IP этих серверов постоянно
+  # маршрутизируются в WireGuard и не должны совпадать с direct_upstreams.
+  tunnel_upstreams:
+    - https://cloudflare-dns.com/dns-query#1.1.1.1
+    - https://cloudflare-dns.com/dns-query#1.0.0.1
+
+  # DNS дополнительных туннелей: каждому достаётся первый свободный сервер.
+  # IP не должны повторяться и совпадать с адресами выше.
+  extra_upstreams:
+    - https://dns.google/dns-query#8.8.4.4
+    - tls://dns.quad9.net#149.112.112.112
+    - https://unfiltered.adguard-dns.com/dns-query#94.140.14.140
+    - https://unfiltered.adguard-dns.com/dns-query#94.140.14.141
+    - https://doh.opendns.com/dns-query#208.67.222.222
+    - https://doh.opendns.com/dns-query#208.67.220.220
+
+  # Внутренние зоны на своих DNS-серверах (домен AD, роутер).
+  # Зона включает сам домен и все поддомены.
+  # forward_zones:
+  #   corp.example.ru: [udp://192.168.1.10]
+  #   lan: [udp://192.168.88.1]
+  forward_zones: {}
+
+routes:
+  # Маршрут удаляется, когда вышли TTL и min_lifetime И через адрес
+  # не было пакетов в течение idle_timeout.
+  min_lifetime: 30m
+  idle_timeout: 30m
+  max_entries: 8192
+  # true: дополнительно направить в туннель подсети из AllowedIPs
+  # (кроме 0.0.0.0/0, ::/0 и их половин).
+  include_allowed_ips: false
+
+presets:
+  openai:
+    enabled: true
+    domains:
+      - chatgpt.com
+      - "*.chatgpt.com"
+      - openai.com
+      - "*.openai.com"
+      - "*.oaistatic.com"
+      - "*.oaiusercontent.com"
+      - "*.oaistatsig.com"
+      - "*.livekit.cloud"
+      - challenges.cloudflare.com
+    # IP голосового режима приходят внутри WebRTC, а не из DNS.
+    # Список OpenAI скачивается через туннель и обновляется раз в сутки.
+    prefix_urls:
+      - https://openai.com/chatgpt-voice.json
+
+  claude:
+    enabled: true
+    domains:
+      - claude.ai
+      - "*.claude.ai"
+      - claude.com
+      - "*.claude.com"
+      - claude.app
+      - "*.claude.app"
+      - anthropic.com
+      - "*.anthropic.com"
+      - "*.claudeusercontent.com"
+      - "*.claudemcpcontent.com"
+      - "*.intercom.io"
+      - challenges.cloudflare.com
+
+  gemini:
+    enabled: true
+    domains:
+      - gemini.google.com
+      - "*.gemini.google.com"
+      - aistudio.google.com
+      - "*.aistudio.google.com"
+      - notebooklm.google.com
+      - ai.google.dev
+      - generativelanguage.googleapis.com
+      - "*.clients6.google.com"
+
+# Свои домены идут в туннель в любом режиме: wgsplit add-domain example.com "*.example.com"
+custom_domains: []
+
+# Временно выключенные правила из пресетов и custom_domains.
+disabled_domains: []
+
+# Подсети, которые всегда идут в туннель, например 203.0.113.0/24
+custom_cidrs: []
